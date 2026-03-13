@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 US-Iran Conflict — Educational Data Visualization</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+  :root{--bg:#0c0e14;--bg2:#12151e;--bg3:#181c28;--border:rgba(255,255,255,0.06);--text:#e8e6f0;--muted:#7a7890;--red:#e84057;--red-dim:rgba(232,64,87,0.15);--orange:#f09840;--orange-dim:rgba(240,152,64,0.15);--blue:#4088e8;--blue-dim:rgba(64,136,232,0.15);--gold:#e8c840;--gold-dim:rgba(232,200,64,0.15);--green:#40c878;--green-dim:rgba(64,200,120,0.15);--cyan:#40b8d8;--cyan-dim:rgba(64,184,216,0.15);--pink:#d860b0;--pink-dim:rgba(216,96,176,0.15)}
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .hero{padding:50px 24px 35px;text-align:center;background:linear-gradient(180deg,rgba(232,64,87,0.06) 0%,var(--bg) 100%);border-bottom:1px solid var(--border)}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:20px;background:var(--red-dim);color:var(--red);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+  .live-dot{width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse 1.5s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+  .hero h1{font-family:'Instrument Serif',serif;font-size:clamp(30px,5vw,52px);font-weight:400;line-height:1.15;margin-bottom:10px}
+  .hero h1 em{font-style:italic;color:var(--red)}
+  .hero p{color:var(--muted);font-size:14px;max-width:620px;margin:0 auto}
+  .nav{display:flex;gap:4px;padding:10px 16px;overflow-x:auto;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;justify-content:center;flex-wrap:wrap}
+  .nav-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.25s;white-space:nowrap}
+  .nav-btn:hover{border-color:rgba(255,255,255,0.15);color:var(--text)}.nav-btn.active{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+  .panel{display:none;padding:28px 24px;max-width:1100px;margin:0 auto;animation:fadeIn 0.4s ease}.panel.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .section-title{font-family:'Instrument Serif',serif;font-size:26px;margin-bottom:4px}.section-desc{color:var(--muted);font-size:13px;margin-bottom:22px;max-width:700px}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:24px}
+  .stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;transition:transform 0.2s}.stat-card:hover{transform:translateY(-2px)}
+  .stat-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+  .stat-value{font-family:'Instrument Serif',serif;font-size:32px;line-height:1.1}.stat-note{font-size:11px;color:var(--muted);margin-top:3px}
+  .chart-container{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+  .chart-container h3{font-family:'Instrument Serif',serif;font-size:18px;margin-bottom:3px}.chart-container .chart-sub{color:var(--muted);font-size:11px;margin-bottom:14px}
+  .bar-chart{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .bar-row{display:flex;align-items:center;gap:10px}.bar-label{width:100px;min-width:100px;font-size:12px;font-weight:500;text-align:right}
+  .bar-track{flex:1;height:26px;background:rgba(255,255,255,0.03);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;transition:width 1.5s cubic-bezier(0.22,1,0.36,1);display:flex;align-items:center;padding-left:10px;font-size:11px;font-weight:600;color:white;white-space:nowrap;width:0}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  @media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr}}
+  .parties-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:20px}
+  .party-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px}
+  .party-card h4{font-size:15px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .party-card .role-tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+  .party-card ul{list-style:none;margin-top:8px}.party-card li{font-size:12px;color:var(--muted);padding:3px 0;border-bottom:1px solid var(--border)}.party-card li:last-child{border:none}
+  .info-box{background:var(--bg3);border-left:3px solid var(--orange);border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0;font-size:12px;color:var(--muted);line-height:1.7}.info-box strong{color:var(--text)}
+  .timeline{position:relative;padding-left:28px}.timeline::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--red),var(--orange),var(--blue));border-radius:2px}
+  .tl-item{position:relative;margin-bottom:20px;padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:12px}
+  .tl-item::before{content:'';position:absolute;left:-25px;top:20px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--bg)}
+  .tl-date{font-size:10px;font-weight:600;color:var(--red);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+  .tl-title{font-weight:600;font-size:14px;margin-bottom:3px}.tl-desc{font-size:12px;color:var(--muted);line-height:1.6}
+  .news-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px;transition:border-color 0.2s}
+  .news-item:hover{border-color:rgba(255,255,255,0.12)}.news-item.breaking{border-left:3px solid var(--red)}
+  .news-time{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+  .news-headline{font-weight:600;font-size:14px;margin-bottom:4px}.news-body{font-size:12px;color:var(--muted);line-height:1.6}
+  .news-source{font-size:10px;color:var(--muted);margin-top:6px;opacity:0.6}
+  .breaking-tag{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--red);color:white;font-size:9px;font-weight:700;letter-spacing:1px;margin-right:6px}
+  .pred-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px}
+  .pred-title{font-weight:600;font-size:14px;margin-bottom:10px}
+  .pred-bar-track{width:100%;height:10px;background:rgba(255,255,255,0.05);border-radius:5px;overflow:hidden;margin:6px 0}
+  .pred-bar-fill{height:100%;border-radius:5px;transition:width 2s ease}
+  .pred-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.pred-row{margin-bottom:14px}
+  .pred-scenario{font-size:12px;color:var(--muted);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+  .pred-pct{font-weight:700;font-size:14px}
+  .scenario-meter{display:flex;gap:3px;margin-top:12px}
+  .scenario-segment{height:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:white;overflow:hidden;white-space:nowrap;padding:0 4px}
+  .airport-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:16px}
+  .airport-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .airport-code{font-family:'Instrument Serif',serif;font-size:24px;font-weight:400}
+  .airport-name{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .airport-status{display:inline-block;padding:3px 10px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+  .status-closed{background:var(--red-dim);color:var(--red)}.status-limited{background:var(--orange-dim);color:var(--orange)}.status-open{background:var(--green-dim);color:var(--green)}.status-damaged{background:var(--pink-dim);color:var(--pink)}
+  .tag-chip{display:inline-block;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;margin:3px 2px}
+  footer{text-align:center;padding:32px 24px;border-top:1px solid var(--border);color:var(--muted);font-size:11px}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-badge"><div class="live-dot"></div> Active Conflict · Day 13</div>
+  <h1>The 2026 <em>US-Iran</em> Conflict</h1>
+  <p>Educational dashboard with latest news, predictions, flight disruptions, and live feeds. Data as of March 12, 2026.</p>
+</div>
+<div class="nav" id="nav">
+  <button class="nav-btn active" data-panel="latest">🔴 Latest News</button>
+  <button class="nav-btn" data-panel="overview">Overview</button>
+  <button class="nav-btn" data-panel="predictions">📊 Predictions</button>
+  <button class="nav-btn" data-panel="flights">✈️ Flights</button>
+  <button class="nav-btn" data-panel="economic">💰 Economic</button>
+  <button class="nav-btn" data-panel="timeline">Timeline</button>
+  <button class="nav-btn" data-panel="parties">Parties</button>
+  <button class="nav-btn" data-panel="human">Human Cost</button>
+  <button class="nav-btn" data-panel="livefeed">📡 Live Feeds</button>
+</div>
+
+<!-- LATEST NEWS -->
+<div class="panel active" id="panel-latest">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><div class="section-title">Latest Developments</div><div class="live-dot"></div></div>
+  <div class="section-desc">Breaking news and key updates from Day 13 — March 12, 2026.</div>
+  <div class="news-item breaking"><div class="news-time"><span class="breaking-tag">Breaking</span> Mar 12 — Evening</div><div class="news-headline">Oil Surges Past $100/Barrel — Iran Vows to Keep Hormuz Closed</div><div class="news-body">Brent crude settled above $100/barrel. New Supreme Leader Mojtaba Khamenei issued his first message vowing to keep the Strait shut and continue attacks on US bases. He did not appear on camera — another person read the statement.</div><div class="news-source">NPR, CBS News, CNN</div></div>
+  <div class="news-item breaking"><div class="news-time"><span class="breaking-tag">Breaking</span> Mar 12 — Afternoon</div><div class="news-headline">US Military Tanker Crashes in Western Iraq</div><div class="news-body">A Boeing KC-135 Stratotanker involved in Iran operations crashed in western Iraq. Recovery efforts underway.</div><div class="news-source">CBS News</div></div>
+  <div class="news-item breaking"><div class="news-time"><span class="breaking-tag">Breaking</span> Mar 12</div><div class="news-headline">IRGC Threatens to Set Regional Oil and Gas "On Fire"</div><div class="news-body">Iran's Revolutionary Guard warned any attack on Iran's energy infrastructure would ignite fires across regional facilities. Netanyahu said he "wouldn't take out life insurance" on Iran's new supreme leader.</div><div class="news-source">Iran International, CNN</div></div>
+  <div class="news-item"><div class="news-time">Mar 12</div><div class="news-headline">US Authorizes Purchase of Russian Oil Stranded at Sea</div><div class="news-body">Treasury Secretary Bessent announced temporary license for countries to buy Russian oil on vessels, to boost global supply amid Hormuz closure.</div><div class="news-source">CNN, US Treasury</div></div>
+  <div class="news-item"><div class="news-time">Mar 12</div><div class="news-headline">3.2 Million Iranians Displaced — UNHCR</div><div class="news-body">UN refugee agency's preliminary estimate. In Lebanon, 820,000+ displaced. Families sleeping on Beirut streets due to shelter shortages.</div><div class="news-source">NPR, UNHCR</div></div>
+  <div class="news-item"><div class="news-time">Mar 12</div><div class="news-headline">US-Owned Oil Tanker Struck in Iraqi Waters</div><div class="news-body">IRGC released video of attack on Safesea Vishnu near Iraqi coast. NYT investigation: 16 attacks on merchant vessels since Feb 28, killing 8 seafarers.</div><div class="news-source">CBS News, NYT</div></div>
+  <div class="news-item"><div class="news-time">Mar 12</div><div class="news-headline">Iran's President Sets Ceasefire Terms</div><div class="news-body">Pezeshkian demands: recognition of Iran's rights, reparations, firm guarantees against future aggression. Trump: war will end "soon" — "practically nothing left to target."</div><div class="news-source">Al Jazeera, Axios</div></div>
+  <div class="news-item"><div class="news-time">Mar 12</div><div class="news-headline">Israel "Wide-Scale" Strikes — IDF Dismantled 250+ UAVs</div><div class="news-body">Hundreds of drone launchers neutralized. Saudi Arabia intercepted 12 drones. Kuwait airport hit — material damage. Dubai Creek Harbour struck.</div><div class="news-source">IDF, Iran International, Saudi MoD</div></div>
+  <div class="news-item"><div class="news-time">Mar 12</div><div class="news-headline">Trump on Iran's World Cup Team</div><div class="news-body">"Welcome" but not "appropriate" for safety reasons. Iran's sports minister said participation impossible after US killed supreme leader.</div><div class="news-source">CBS News</div></div>
+  <div class="news-item"><div class="news-time">Mar 12</div><div class="news-headline">US Strikes Kill 27 Iraqi Militia Fighters Since Mar 1</div><div class="news-body">Iraq's PMF says 32 US airstrikes hit facilities across 7 provinces. Called it a "blatant transgression" of Iraqi sovereignty.</div><div class="news-source">CNN, PMF Statement</div></div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="panel" id="panel-overview">
+  <div class="section-title">Conflict at a Glance</div>
+  <div class="section-desc">Updated figures as of March 12, 2026. Figures disputed — independent verification severely limited.</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Start Date</div><div class="stat-value" style="color:var(--red)">Feb 28</div><div class="stat-note">"Operation Epic Fury"</div></div>
+    <div class="stat-card"><div class="stat-label">Days</div><div class="stat-value" style="color:var(--orange)">13</div><div class="stat-note">As of March 12</div></div>
+    <div class="stat-card"><div class="stat-label">Killed (All Sides)</div><div class="stat-value" style="color:var(--red)">2,000+</div><div class="stat-note">Iran 1,300+ · Leb 687 · Israel 14 · US 7</div></div>
+    <div class="stat-card"><div class="stat-label">Displaced (Iran)</div><div class="stat-value" style="color:var(--pink)">3.2M</div><div class="stat-note">UNHCR estimate</div></div>
+    <div class="stat-card"><div class="stat-label">Oil Price</div><div class="stat-value" style="color:var(--gold)">$100+</div><div class="stat-note">Up from ~$65 pre-war (+54%)</div></div>
+    <div class="stat-card"><div class="stat-label">US Airstrikes</div><div class="stat-value" style="color:var(--blue)">6,000+</div><div class="stat-note">Combined US-Israeli</div></div>
+    <div class="stat-card"><div class="stat-label">Flights Cancelled</div><div class="stat-value" style="color:var(--pink)">21K+</div><div class="stat-note">7 major airports</div></div>
+    <div class="stat-card"><div class="stat-label">Ships Attacked</div><div class="stat-value" style="color:var(--orange)">16</div><div class="stat-note">In Hormuz since Feb 28</div></div>
+  </div>
+  <div class="info-box"><strong>⚠ Disclaimer:</strong> Active, ongoing conflict. Casualty figures vary by source. Iran's 100+ hour internet blackout severely limits verification. All data should be treated with caution.</div>
+</div>
+
+<!-- PREDICTIONS -->
+<div class="panel" id="panel-predictions">
+  <div class="section-title">Conflict Predictions & Analysis</div>
+  <div class="section-desc">Synthesized from expert analysis by Brookings, Chatham House, CNBC, Washington Institute, and think tanks. Analytical assessments — not forecasts.</div>
+  <div class="pred-card">
+    <div class="pred-title">📅 How Long Will the Conflict Last?</div>
+    <div class="section-desc" style="margin-bottom:14px">Trump initially said 4–5 weeks. Israeli military hinted through April (Passover). Experts say it depends on US political will and Iranian resilience.</div>
+    <div class="scenario-meter">
+      <div class="scenario-segment" style="background:var(--green);width:15%">Days</div>
+      <div class="scenario-segment" style="background:var(--gold);width:45%">2–5 Weeks</div>
+      <div class="scenario-segment" style="background:var(--orange);width:25%">Months</div>
+      <div class="scenario-segment" style="background:var(--red);width:15%">Open-ended</div>
+    </div>
+    <div class="pred-labels" style="margin-top:6px"><span>Quick resolution</span><span>Protracted conflict</span></div>
+    <div class="info-box" style="margin-top:12px"><strong>Trump:</strong> "Anytime I want it to end, it will end." <strong>Iran FM:</strong> "As long as it takes, we resist." <strong>Trump envoy Witkoff</strong> asked how war may end: "I don't know." <strong>Brookings:</strong> "More complicated than the White House may have hoped."</div>
+  </div>
+  <div class="grid-2">
+    <div class="pred-card">
+      <div class="pred-title">🎯 Ceasefire Probability</div>
+      <div class="pred-row"><div class="pred-scenario"><span>Within 1 week</span><span class="pred-pct" style="color:var(--red)">~15%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--red);width:15%"></div></div></div>
+      <div class="pred-row"><div class="pred-scenario"><span>Within 2–4 weeks</span><span class="pred-pct" style="color:var(--gold)">~40%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--gold);width:40%"></div></div></div>
+      <div class="pred-row"><div class="pred-scenario"><span>1–3 months</span><span class="pred-pct" style="color:var(--orange)">~30%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--orange);width:30%"></div></div></div>
+      <div class="pred-row"><div class="pred-scenario"><span>Prolonged / no ceasefire</span><span class="pred-pct" style="color:var(--red)">~15%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--red);width:15%"></div></div></div>
+    </div>
+    <div class="pred-card">
+      <div class="pred-title">🏛️ Regime Change Likelihood</div>
+      <div class="pred-row"><div class="pred-scenario"><span>Islamic Republic survives</span><span class="pred-pct" style="color:var(--green)">~55%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--green);width:55%"></div></div></div>
+      <div class="pred-row"><div class="pred-scenario"><span>Internal power restructure</span><span class="pred-pct" style="color:var(--gold)">~25%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--gold);width:25%"></div></div></div>
+      <div class="pred-row"><div class="pred-scenario"><span>Full regime collapse</span><span class="pred-pct" style="color:var(--orange)">~15%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--orange);width:15%"></div></div></div>
+      <div class="pred-row"><div class="pred-scenario"><span>State fragmentation</span><span class="pred-pct" style="color:var(--red)">~5%</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--red);width:5%"></div></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">Experts: Iranian state is "well-institutionalized" — regime change from airstrikes alone unlikely without ground forces.</div>
+    </div>
+  </div>
+  <div class="pred-card">
+    <div class="pred-title">💹 Oil Price Scenarios (Chatham House / IMF)</div>
+    <div class="pred-row"><div class="pred-scenario"><span>Short war (weeks) → Oil $75–85</span><span class="pred-pct" style="color:var(--green)">Best</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--green);width:75%"></div></div></div>
+    <div class="pred-row"><div class="pred-scenario"><span>Medium (1–3mo) → Oil $90–110</span><span class="pred-pct" style="color:var(--gold)">Base</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--gold);width:55%"></div></div></div>
+    <div class="pred-row"><div class="pred-scenario"><span>Prolonged + Hormuz → Oil $120–150+</span><span class="pred-pct" style="color:var(--red)">Worst</span></div><div class="pred-bar-track"><div class="pred-bar-fill" style="background:var(--red);width:30%"></div></div></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">IMF: Every 10% oil rise = +0.4% global inflation, -0.15% GDP. Current +54% implies ~+2.2% inflation pressure.</div>
+  </div>
+  <div class="pred-card">
+    <div class="pred-title">⚖️ Key Variables Determining the Outcome</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+      <span class="tag-chip" style="background:var(--red-dim);color:var(--red)">US political will & midterms</span>
+      <span class="tag-chip" style="background:var(--gold-dim);color:var(--gold)">Iranian regime resilience</span>
+      <span class="tag-chip" style="background:var(--blue-dim);color:var(--blue)">Interceptor missile stocks</span>
+      <span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Hormuz reopening timeline</span>
+      <span class="tag-chip" style="background:var(--green-dim);color:var(--green)">Diplomatic backchannels</span>
+      <span class="tag-chip" style="background:var(--cyan-dim);color:var(--cyan)">Oil price pain threshold</span>
+      <span class="tag-chip" style="background:var(--pink-dim);color:var(--pink)">Hezbollah escalation</span>
+      <span class="tag-chip" style="background:var(--red-dim);color:var(--red)">Ground invasion decision</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px">University of Sydney analyst: "The war will end when Trump reaches a point where he thinks he can declare victory." Multiple experts call the operation a "gamble" with scattered goals.</div>
+  </div>
+</div>
+
+<!-- FLIGHTS -->
+<div class="panel" id="panel-flights">
+  <div class="section-title">✈️ Global Flight Disruptions</div>
+  <div class="section-desc">Largest aviation disruption since COVID-19. Over a million travelers stranded worldwide.</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Flights Cancelled</div><div class="stat-value" style="color:var(--red)">21,300+</div><div class="stat-note">7 major ME airports</div></div>
+    <div class="stat-card"><div class="stat-label">Travelers Stranded</div><div class="stat-value" style="color:var(--orange)">1M+</div><div class="stat-note">Worldwide (Cirium)</div></div>
+    <div class="stat-card"><div class="stat-label">Jet Fuel Surge</div><div class="stat-value" style="color:var(--gold)">+61%</div><div class="stat-note">$2.11→$3.40/gal</div></div>
+    <div class="stat-card"><div class="stat-label">Airspace Closed</div><div class="stat-value" style="color:var(--pink)">9+</div><div class="stat-note">Countries</div></div>
+  </div>
+  <div class="chart-container"><h3>Major Airport Status</h3><div class="chart-sub">Operational status — subject to rapid change</div></div>
+  <div class="airport-grid">
+    <div class="airport-card"><div class="airport-code" style="color:var(--red)">DXB</div><div class="airport-name">Dubai International — World's busiest intl</div><div class="airport-status status-limited">Limited Ops</div><div style="font-size:11px;color:var(--muted);margin-top:6px">4,000+ cancellations. Struck by Iranian drones. Emergency corridors only.</div></div>
+    <div class="airport-card"><div class="airport-code" style="color:var(--red)">DOH</div><div class="airport-name">Hamad International — Doha</div><div class="airport-status status-closed">Suspended</div><div style="font-size:11px;color:var(--muted);margin-top:6px">2,000+ cancellations. Qatari airspace closed. Relief flights via Muscat.</div></div>
+    <div class="airport-card"><div class="airport-code" style="color:var(--orange)">AUH</div><div class="airport-name">Zayed International — Abu Dhabi</div><div class="airport-status status-limited">Limited Ops</div><div style="font-size:11px;color:var(--muted);margin-top:6px">1,000+ cancellations. Airport struck. Etihad limited schedule.</div></div>
+    <div class="airport-card"><div class="airport-code" style="color:var(--red)">IKA</div><div class="airport-name">Imam Khomeini — Tehran</div><div class="airport-status status-closed">Closed</div><div style="font-size:11px;color:var(--muted);margin-top:6px">Fully closed. Empty skies. Mehrabad also bombed.</div></div>
+    <div class="airport-card"><div class="airport-code" style="color:var(--orange)">KWI</div><div class="airport-name">Kuwait International</div><div class="airport-status status-damaged">Damaged</div><div style="font-size:11px;color:var(--muted);margin-top:6px">Drone strikes caused material damage. Rerouting via Jeddah.</div></div>
+    <div class="airport-card"><div class="airport-code" style="color:var(--orange)">TLV</div><div class="airport-name">Ben Gurion — Tel Aviv</div><div class="airport-status status-limited">Phased Reopening</div><div style="font-size:11px;color:var(--muted);margin-top:6px">Repatriation flights. Partial airspace open.</div></div>
+    <div class="airport-card"><div class="airport-code" style="color:var(--red)">BEY</div><div class="airport-name">Rafik Hariri — Beirut</div><div class="airport-status status-limited">Severely Disrupted</div><div style="font-size:11px;color:var(--muted);margin-top:6px">Israeli strikes nearby. Hezbollah escalation.</div></div>
+    <div class="airport-card"><div class="airport-code" style="color:var(--green)">MCT</div><div class="airport-name">Muscat International — Oman</div><div class="airport-status status-open">Operating</div><div style="font-size:11px;color:var(--muted);margin-top:6px">Key relief hub. Multiple carriers running rescue flights.</div></div>
+  </div>
+  <div class="chart-container">
+    <h3>Airlines Impacted</h3><div class="chart-sub">Major carriers with suspended or curtailed Middle East services</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+      <span class="tag-chip" style="background:var(--red-dim);color:var(--red)">Emirates ✕</span><span class="tag-chip" style="background:var(--red-dim);color:var(--red)">Qatar Airways ✕</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Etihad ⚠</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">British Airways ⚠</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Lufthansa ✕</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Air France ✕</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">KLM ✕</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Turkish Airlines ⚠</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Air India ✕</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Cathay Pacific ✕</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Air Canada ✕ (→Mar 23)</span><span class="tag-chip" style="background:var(--orange-dim);color:var(--orange)">Delta ⚠</span><span class="tag-chip" style="background:var(--gold-dim);color:var(--gold)">Qantas ↻ Rerouting</span><span class="tag-chip" style="background:var(--green-dim);color:var(--green)">Virgin Atlantic ✓ Ltd</span>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="chart-container"><h3>Cancellations by Airport</h3><div class="chart-sub">Cumulative since Feb 28</div>
+      <div class="bar-chart">
+        <div class="bar-row"><div class="bar-label">Dubai DXB</div><div class="bar-track"><div class="bar-fill" data-width="95" style="background:var(--red)">4,000+</div></div></div>
+        <div class="bar-row"><div class="bar-label">Doha DOH</div><div class="bar-track"><div class="bar-fill" data-width="50" style="background:var(--orange)">2,000+</div></div></div>
+        <div class="bar-row"><div class="bar-label">Abu Dhabi</div><div class="bar-track"><div class="bar-fill" data-width="28" style="background:var(--gold)">1,000+</div></div></div>
+        <div class="bar-row"><div class="bar-label">Kuwait KWI</div><div class="bar-track"><div class="bar-fill" data-width="20" style="background:var(--cyan)">800+</div></div></div>
+        <div class="bar-row"><div class="bar-label">Tel Aviv TLV</div><div class="bar-track"><div class="bar-fill" data-width="15" style="background:var(--blue)">600+</div></div></div>
+      </div>
+    </div>
+    <div class="chart-container"><h3>Wider Ripple Effects</h3><div class="chart-sub">Beyond the Middle East</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8">
+        <p>• <strong>Europe-Asia corridor blocked</strong> — forced routing north (Russian airspace also restricted) or south</p>
+        <p style="margin-top:5px">• <strong>Stranded globally:</strong> Australia, Brazil, Maldives, Thailand, Bangladesh</p>
+        <p style="margin-top:5px">• <strong>Insurance surge:</strong> "Cancel for any reason" inquiries up <strong>18x</strong></p>
+        <p style="margin-top:5px">• <strong>Cruise ships stuck</strong> in UAE/Qatar ports</p>
+        <p style="margin-top:5px">• <strong>Govt evacuations:</strong> US, UK, Canada, Australia, NZ running flights. UK chartering from Oman. US busing from Israel to Egypt.</p>
+        <p style="margin-top:5px">• <strong>EASA "high risk"</strong> advisory covering 11 countries</p>
+        <p style="margin-top:5px">• <strong>AWS data centers</strong> in UAE struck — web infrastructure outages</p>
+      </div>
+    </div>
+  </div>
+  <div class="info-box"><strong>Industry cost:</strong> IATA had forecast record $41B airline profit for 2026 — now in jeopardy. Every 1¢ rise in jet fuel = $40M added to Delta's yearly bill. Jet fuel up 61% this year. 470,000 barrels/day of jet fuel normally transits Hormuz to European airports.</div>
+</div>
+
+<!-- ECONOMIC -->
+<div class="panel" id="panel-economic">
+  <div class="section-title">Economic Impact</div><div class="section-desc">Global consequences from energy disruption, market volatility, and trade paralysis.</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Oil Now</div><div class="stat-value" style="color:var(--gold)">$100+</div><div class="stat-note">Brent crude/bbl</div></div>
+    <div class="stat-card"><div class="stat-label">Oil Pre-War</div><div class="stat-value" style="color:var(--green)">~$65</div><div class="stat-note">Brent crude</div></div>
+    <div class="stat-card"><div class="stat-label">Surge</div><div class="stat-value" style="color:var(--red)">+54%</div><div class="stat-note">Since Feb 28</div></div>
+    <div class="stat-card"><div class="stat-label">US Gas</div><div class="stat-value" style="color:var(--orange)">$3.58</div><div class="stat-note">Avg/gal (was $2.98)</div></div>
+    <div class="stat-card"><div class="stat-label">CA Gas</div><div class="stat-value" style="color:var(--red)">$5.34</div><div class="stat-note">California avg</div></div>
+    <div class="stat-card"><div class="stat-label">War Cost (6d)</div><div class="stat-value" style="color:var(--blue)">$11.3B</div><div class="stat-note">Pentagon</div></div>
+    <div class="stat-card"><div class="stat-label">Gulf Oil Loss</div><div class="stat-value" style="color:var(--red)">-6.7M</div><div class="stat-note">Barrels/day by Mar 10</div></div>
+    <div class="stat-card"><div class="stat-label">IEA Release</div><div class="stat-value" style="color:var(--green)">400M</div><div class="stat-note">Record barrel release</div></div>
+  </div>
+  <div class="chart-container"><h3>Brent Crude Oil Price</h3><div class="chart-sub">Daily movement since conflict began</div><canvas id="oilChart" width="1000" height="260"></canvas></div>
+  <div class="grid-2">
+    <div class="chart-container"><h3>Hormuz — Critical Chokepoint</h3><div class="chart-sub">Nearly all commercial traffic halted</div>
+      <div class="bar-chart">
+        <div class="bar-row"><div class="bar-label" style="font-size:11px">Global oil</div><div class="bar-track"><div class="bar-fill" data-width="20" style="background:var(--gold)">20% transits</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="font-size:11px">Global LNG</div><div class="bar-track"><div class="bar-fill" data-width="20" style="background:var(--cyan)">~20% transits</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="font-size:11px">Global urea</div><div class="bar-track"><div class="bar-fill" data-width="50" style="background:var(--green)">~50% via Hormuz</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="font-size:11px">Ships stuck</div><div class="bar-track"><div class="bar-fill" data-width="40" style="background:var(--red)">~200 vessels</div></div></div>
+      </div>
+    </div>
+    <div class="chart-container"><h3>US Consumer Impact</h3><div class="chart-sub">Household-level effects</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-top:6px">
+        <p>• Households paying ~$10+/week more on fuel</p><p>• March inflation could hit 1% monthly (4yr high)</p><p>• Yearly inflation near 3%</p><p>• Groceries: delayed 1mo+ before impact</p><p>• Fed rate cuts complicated by oil shock</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div class="panel" id="panel-timeline">
+  <div class="section-title">Conflict Timeline</div><div class="section-desc">Key events from build-up to present.</div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-date">Late Dec 2025</div><div class="tl-title">Mass Protests in Iran</div><div class="tl-desc">Largest since 1979. Economic collapse, rial crash. Govt killed thousands in crackdowns.</div></div>
+    <div class="tl-item"><div class="tl-date">Jan 13</div><div class="tl-title">Trump Addresses Protesters</div><div class="tl-desc">"Keep protesting." Warned crackdown perpetrators will "pay a very big price."</div></div>
+    <div class="tl-item"><div class="tl-date">Jan 23</div><div class="tl-title">US Naval Armada Deployed</div><div class="tl-desc">USS Abraham Lincoln carrier group + destroyers, subs sent to region.</div></div>
+    <div class="tl-item"><div class="tl-date">Feb 6</div><div class="tl-title">Indirect Talks in Oman</div><div class="tl-desc">"Good start" but deep mistrust. Trump "not thrilled."</div></div>
+    <div class="tl-item"><div class="tl-date">Feb 19</div><div class="tl-title">Largest US Buildup Since 2003</div><div class="tl-desc">~40–50% of deployable US airpower positioned around Iran.</div></div>
+    <div class="tl-item" style="border-color:var(--red)"><div class="tl-date" style="color:var(--red);font-size:12px">★ Feb 28</div><div class="tl-title" style="font-size:16px">Operation Epic Fury Begins</div><div class="tl-desc">~900 strikes in 12hrs. Khamenei killed. Israel's "Roaring Lion" — 200+ jets, largest IAF sortie ever.</div></div>
+    <div class="tl-item"><div class="tl-date">Feb 28–Mar 1</div><div class="tl-title">Iran Retaliates Across Region</div><div class="tl-desc">Missiles/drones at Israel, US bases, Kuwait, Qatar, UAE, Bahrain, Saudi Arabia.</div></div>
+    <div class="tl-item"><div class="tl-date">Mar 2</div><div class="tl-title">Hezbollah Enters War</div><div class="tl-desc">Missiles into Israel. Drone hit British RAF Cyprus base. Golestan Palace damaged.</div></div>
+    <div class="tl-item"><div class="tl-date">Mar 5</div><div class="tl-title">Strait of Hormuz Closed</div><div class="tl-desc">20% of global oil supply disrupted.</div></div>
+    <div class="tl-item"><div class="tl-date">Mar 8</div><div class="tl-title">USS Charlotte Sinks IRIS Dena</div><div class="tl-desc">Torpedo strike off Sri Lanka. 87 Iranian sailors killed.</div></div>
+    <div class="tl-item"><div class="tl-date">Mar 10</div><div class="tl-title">Iranian Missile Hits Turkey</div><div class="tl-desc">NATO deployed Patriot systems. Article 4 discussions.</div></div>
+    <div class="tl-item"><div class="tl-date">Mar 11</div><div class="tl-title">IEA Record 400M Barrel Release</div><div class="tl-desc">Failed to bring prices below $100.</div></div>
+    <div class="tl-item" style="border-color:var(--gold)"><div class="tl-date" style="color:var(--gold)">Mar 12 — Today</div><div class="tl-title">Day 13: Oil $100+, New Leader Speaks</div><div class="tl-desc">Mojtaba Khamenei vows resistance. US tanker struck. KC-135 crashes Iraq. 3.2M displaced. Pezeshkian sets ceasefire terms.</div></div>
+  </div>
+</div>
+
+<!-- PARTIES -->
+<div class="panel" id="panel-parties">
+  <div class="section-title">Parties</div><div class="section-desc">Key actors and their roles.</div>
+  <div class="parties-grid">
+    <div class="party-card"><h4>🇺🇸 US <span class="role-tag" style="background:var(--blue-dim);color:var(--blue)">Attacker</span></h4><ul><li>"Epic Fury" — regime change + nuclear</li><li>7 killed, 8 wounded · $1B/day</li></ul></div>
+    <div class="party-card"><h4>🇮🇱 Israel <span class="role-tag" style="background:var(--blue-dim);color:var(--blue)">Attacker</span></h4><ul><li>"Roaring Lion" — 200+ jets, F-35 first kill</li><li>14 killed, 2,000+ wounded</li></ul></div>
+    <div class="party-card"><h4>🇮🇷 Iran <span class="role-tag" style="background:var(--red-dim);color:var(--red)">Defender</span></h4><ul><li>Khamenei killed → son Mojtaba succeeded</li><li>1,300+ killed, 3.2M displaced</li><li>Closed Hormuz, attacking shipping</li></ul></div>
+    <div class="party-card"><h4>🇱🇧 Hezbollah <span class="role-tag" style="background:var(--orange-dim);color:var(--orange)">Iran Ally</span></h4><ul><li>Entered Mar 2 — missiles into Israel</li><li>Lebanon: 687 killed, 820K displaced</li></ul></div>
+    <div class="party-card"><h4>🇬🇧 UK <span class="role-tag" style="background:var(--cyan-dim);color:var(--cyan)">Support</span></h4><ul><li>Bases for US use. Running evacuations</li></ul></div>
+    <div class="party-card"><h4>🇹🇷 NATO <span class="role-tag" style="background:var(--green-dim);color:var(--green)">Defense</span></h4><ul><li>Patriot deployed after missile hit Turkey</li></ul></div>
+  </div>
+</div>
+
+<!-- HUMAN COST -->
+<div class="panel" id="panel-human">
+  <div class="section-title">Human Cost</div><div class="section-desc">Updated March 12. Figures disputed.</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Iran Killed</div><div class="stat-value" style="color:var(--red)">1,300+</div></div>
+    <div class="stat-card"><div class="stat-label">Lebanon</div><div class="stat-value" style="color:var(--orange)">687</div></div>
+    <div class="stat-card"><div class="stat-label">Israel</div><div class="stat-value" style="color:var(--blue)">14</div></div>
+    <div class="stat-card"><div class="stat-label">US Military</div><div class="stat-value" style="color:var(--cyan)">7</div></div>
+    <div class="stat-card"><div class="stat-label">Iran Displaced</div><div class="stat-value" style="color:var(--pink)">3.2M</div></div>
+    <div class="stat-card"><div class="stat-label">Leb Displaced</div><div class="stat-value" style="color:var(--orange)">820K+</div></div>
+  </div>
+  <div class="info-box"><strong>Humanitarian crisis:</strong> WHO warns of toxic "black rain" from fuel depot strikes. Internet blackout 100+ hrs. Girls' school struck in Minab ~170 killed. Sports hall in Lamerd — 18 killed during practice. UNHCR: displacement "likely to continue rising." Families sleeping on Beirut streets.</div>
+</div>
+
+<!-- LIVE FEEDS -->
+<div class="panel" id="panel-livefeed">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><div class="section-title">📡 Live News & Media</div><div class="live-dot"></div></div>
+  <div class="section-desc">Real headlines, embedded video, and live blog links from major international outlets. Click any card to read the full story.</div>
+
+  <!-- VIDEO SECTION -->
+  <div style="margin-bottom:20px">
+    <h3 style="font-family:'Instrument Serif',serif;font-size:20px;margin-bottom:12px">🎬 Video Coverage</h3>
+    <div class="grid-2">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+        <div style="position:relative;padding-top:56.25%;background:#000">
+          <iframe src="https://www.youtube.com/embed?listType=search&list=Iran+war+2026+latest&autoplay=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div style="padding:12px 16px">
+          <div style="font-size:11px;color:var(--red);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">YouTube · Live Coverage</div>
+          <div style="font-size:14px;font-weight:600">Search: Iran War 2026 Latest</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Latest video reports and live streams</div>
+        </div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+        <div style="position:relative;padding-top:56.25%;background:#000">
+          <iframe src="https://www.youtube.com/embed?listType=search&list=Strait+of+Hormuz+Iran+oil+2026&autoplay=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div style="padding:12px 16px">
+          <div style="font-size:11px;color:var(--gold);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">YouTube · Economic Impact</div>
+          <div style="font-size:14px;font-weight:600">Strait of Hormuz & Oil Crisis</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Shipping disruptions and energy market coverage</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADLINE CARDS WITH IMAGES -->
+  <h3 style="font-family:'Instrument Serif',serif;font-size:20px;margin-bottom:12px">📰 Top Stories from Major Outlets</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:20px">
+
+    <a href="https://www.cnn.com/world/live-news/iran-war-us-israel-trump-03-12-26" target="_blank" style="text-decoration:none;color:inherit">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color 0.2s;height:100%" onmouseover="this.style.borderColor='rgba(232,64,87,0.4)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="height:180px;background:linear-gradient(135deg,#1a0a0e,#2a1015);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(232,64,87,0.15),transparent 70%)"></div>
+          <div style="font-size:60px;opacity:0.3;position:absolute;right:20px;bottom:10px">🔥</div>
+          <div style="z-index:1;text-align:center;padding:20px">
+            <div style="font-size:10px;font-weight:700;color:var(--red);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">🔴 CNN · Live Updates</div>
+            <div style="font-size:18px;font-weight:600;line-height:1.3">Iran threatens oil & gas infrastructure; new supreme leader issues first message</div>
+          </div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:12px;color:var(--muted);line-height:1.6">IRGC warns it will set region's oil "on fire." Mojtaba Khamenei vows to keep Hormuz closed. Netanyahu warns new leader. US tanker struck.</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:8px;font-weight:600">→ Read live updates on CNN</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://www.aljazeera.com/news/2026/3/12/irans-president-sets-terms-to-end-the-war-is-an-off-ramp-in-sight" target="_blank" style="text-decoration:none;color:inherit">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color 0.2s;height:100%" onmouseover="this.style.borderColor='rgba(240,152,64,0.4)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="height:180px;background:linear-gradient(135deg,#1a1008,#2a1a0a);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 50%,rgba(240,152,64,0.15),transparent 70%)"></div>
+          <div style="font-size:60px;opacity:0.3;position:absolute;right:20px;bottom:10px">☮️</div>
+          <div style="z-index:1;text-align:center;padding:20px">
+            <div style="font-size:10px;font-weight:700;color:var(--orange);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Al Jazeera · Analysis</div>
+            <div style="font-size:18px;font-weight:600;line-height:1.3">Iran's president sets terms to end the war: Is an off-ramp in sight?</div>
+          </div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:12px;color:var(--muted);line-height:1.6">Pezeshkian demands reparations & guarantees. Trump says war ends "soon." Analysts see possible de-escalation signals amid continued bombardment.</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:8px;font-weight:600">→ Read full analysis on Al Jazeera</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://www.npr.org/2026/03/12/nx-s1-5745689/iran-war-israel-us" target="_blank" style="text-decoration:none;color:inherit">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color 0.2s;height:100%" onmouseover="this.style.borderColor='rgba(64,200,120,0.4)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="height:180px;background:linear-gradient(135deg,#0a1a10,#0a2a15);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(64,200,120,0.12),transparent 70%)"></div>
+          <div style="font-size:60px;opacity:0.3;position:absolute;right:20px;bottom:10px">📻</div>
+          <div style="z-index:1;text-align:center;padding:20px">
+            <div style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">NPR · Day 13</div>
+            <div style="font-size:18px;font-weight:600;line-height:1.3">3.2 million displaced; Iran vows to keep Strait of Hormuz shut</div>
+          </div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:12px;color:var(--muted);line-height:1.6">UNHCR reports massive displacement. 820K+ in Lebanon. Oil back above $100. US military tanker crashes in Iraq. Casualties mounting on all sides.</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:8px;font-weight:600">→ Read full coverage on NPR</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://www.cbsnews.com/live-updates/iran-war-us-israel-gulf-allies-strait-of-hormuz-attacks-oil-prices-stocks/" target="_blank" style="text-decoration:none;color:inherit">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color 0.2s;height:100%" onmouseover="this.style.borderColor='rgba(64,136,232,0.4)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="height:180px;background:linear-gradient(135deg,#0a0e1a,#0a152a);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 40% 60%,rgba(64,136,232,0.12),transparent 70%)"></div>
+          <div style="font-size:60px;opacity:0.3;position:absolute;right:20px;bottom:10px">⛽</div>
+          <div style="z-index:1;text-align:center;padding:20px">
+            <div style="font-size:10px;font-weight:700;color:var(--blue);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">CBS News · Live</div>
+            <div style="font-size:18px;font-weight:600;line-height:1.3">Oil above $100; Iran attacks paralyze Gulf shipping; US tanker struck</div>
+          </div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:12px;color:var(--muted);line-height:1.6">16 merchant vessels attacked since Feb 28. Kuwait airport hit by drones. Saudi intercepted 12 drones. Treasury authorizes Russian oil purchases.</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:8px;font-weight:600">→ Read live updates on CBS News</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://www.cnbc.com/2026/03/05/iran-conflict-duration-middle-east-regional-war-experts.html" target="_blank" style="text-decoration:none;color:inherit">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color 0.2s;height:100%" onmouseover="this.style.borderColor='rgba(232,200,64,0.4)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="height:180px;background:linear-gradient(135deg,#1a1808,#2a2510);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(232,200,64,0.12),transparent 70%)"></div>
+          <div style="font-size:60px;opacity:0.3;position:absolute;right:20px;bottom:10px">⏱️</div>
+          <div style="z-index:1;text-align:center;padding:20px">
+            <div style="font-size:10px;font-weight:700;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">CNBC · Expert Analysis</div>
+            <div style="font-size:18px;font-weight:600;line-height:1.3">How long will the Iran war last? Experts weigh in</div>
+          </div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:12px;color:var(--muted);line-height:1.6">Brookings: "More complicated than hoped." US could get bogged down if regime proves resilient. Multiple experts call it a "gamble" without clear endgame.</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:8px;font-weight:600">→ Read analysis on CNBC</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://www.iranintl.com/en/liveblog/202603119917" target="_blank" style="text-decoration:none;color:inherit">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color 0.2s;height:100%" onmouseover="this.style.borderColor='rgba(216,96,176,0.4)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="height:180px;background:linear-gradient(135deg,#1a0a18,#2a102a);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(216,96,176,0.12),transparent 70%)"></div>
+          <div style="font-size:60px;opacity:0.3;position:absolute;right:20px;bottom:10px">🇮🇷</div>
+          <div style="z-index:1;text-align:center;padding:20px">
+            <div style="font-size:10px;font-weight:700;color:var(--pink);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Iran International · Minute-by-minute</div>
+            <div style="font-size:18px;font-weight:600;line-height:1.3">IDF dismantles 250+ UAVs; Netanyahu warns new leader; NYT: 16 ships attacked</div>
+          </div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:12px;color:var(--muted);line-height:1.6">Iran threatens energy "fire." F-35 scored first stealth-vs-manned jet kill. Saudi intercepted 12 drones. US cannot yet escort ships through Hormuz.</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:8px;font-weight:600">→ Read live blog on Iran International</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- EMBEDDED LIVE BLOGS -->
+  <h3 style="font-family:'Instrument Serif',serif;font-size:20px;margin-bottom:12px">🌐 Embedded Live Pages</h3>
+  <div class="section-desc">Live pages from news outlets embedded below. If a page doesn't load, click "Open in new tab" to view directly.</div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px"><div class="live-dot"></div><span style="font-size:13px;font-weight:600">Al Jazeera — Live Blog</span></div>
+      <a href="https://www.aljazeera.com/news/liveblog/2026/3/12/iran-war-live-oil-tankers-hit-in-iraq-tehran-sets-3-conditions-for-peace" target="_blank" style="font-size:11px;color:var(--cyan);text-decoration:none">Open in new tab ↗</a>
+    </div>
+    <iframe src="https://www.aljazeera.com/news/liveblog/2026/3/12/iran-war-live-oil-tankers-hit-in-iraq-tehran-sets-3-conditions-for-peace" style="width:100%;height:500px;border:none;background:var(--bg)" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+  </div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px"><div class="live-dot"></div><span style="font-size:13px;font-weight:600">Reuters — Iran/Middle East</span></div>
+      <a href="https://www.reuters.com/world/middle-east/" target="_blank" style="font-size:11px;color:var(--cyan);text-decoration:none">Open in new tab ↗</a>
+    </div>
+    <iframe src="https://www.reuters.com/world/middle-east/" style="width:100%;height:500px;border:none;background:var(--bg)" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+  </div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px"><div class="live-dot"></div><span style="font-size:13px;font-weight:600">Britannica — 2026 Iran Conflict</span></div>
+      <a href="https://www.britannica.com/event/2026-Iran-Conflict" target="_blank" style="font-size:11px;color:var(--cyan);text-decoration:none">Open in new tab ↗</a>
+    </div>
+    <iframe src="https://www.britannica.com/event/2026-Iran-Conflict" style="width:100%;height:500px;border:none;background:var(--bg)" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+  </div>
+
+  <div class="info-box"><strong>💡 Note:</strong> Some sites may block iframe embedding for security. If a section appears blank, use the "Open in new tab" link to access the live page directly. Video embeds will show the latest YouTube results for the conflict.</div>
+</div>
+
+<footer>
+  <p><strong>Educational Data Visualization</strong> — Sources: Reuters, AP, NPR, Al Jazeera, BBC, CNN, CBS, CNBC, Britannica, UK Commons Library, Chatham House, Brookings, Washington Institute, UNHCR, IMF.</p>
+  <p style="margin-top:4px">Casualty figures disputed. Prediction scenarios are analytical synthesis, not certainties. Last compiled: March 12, 2026.</p>
+</footer>
+
+<script>
+document.querySelectorAll('.nav-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById('panel-'+btn.dataset.panel).classList.add('active');animateBars();if(btn.dataset.panel==='economic')setTimeout(drawOilChart,200)})});
+function animateBars(){setTimeout(()=>{document.querySelectorAll('.bar-fill').forEach(bar=>{bar.style.width=bar.dataset.width+'%'})},100)}animateBars();
+function drawOilChart(){const canvas=document.getElementById('oilChart');if(!canvas)return;const dpr=window.devicePixelRatio||1;const rect=canvas.getBoundingClientRect();canvas.width=rect.width*dpr;canvas.height=260*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);const W=rect.width,H=260;const data=[{l:'Feb 27',v:65},{l:'Feb 28',v:72},{l:'Mar 1',v:78},{l:'Mar 2',v:82},{l:'Mar 3',v:80},{l:'Mar 4',v:83},{l:'Mar 5',v:85},{l:'Mar 6',v:88},{l:'Mar 7',v:92},{l:'Mar 8',v:95},{l:'Mar 9',v:100},{l:'Mar 10',v:98},{l:'Mar 11',v:88},{l:'Mar 12',v:102}];const pad={l:50,r:20,t:20,b:40},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b,minV=55,maxV=115;function x(i){return pad.l+(i/(data.length-1))*cW}function y(v){return pad.t+cH-((v-minV)/(maxV-minV))*cH}ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;for(let v=60;v<=110;v+=10){ctx.beginPath();ctx.moveTo(pad.l,y(v));ctx.lineTo(W-pad.r,y(v));ctx.stroke();ctx.fillStyle='#7a7890';ctx.font='11px DM Sans';ctx.textAlign='right';ctx.fillText('$'+v,pad.l-8,y(v)+4)}ctx.beginPath();ctx.moveTo(x(0),y(data[0].v));data.forEach((d,i)=>ctx.lineTo(x(i),y(d.v)));ctx.lineTo(x(data.length-1),pad.t+cH);ctx.lineTo(x(0),pad.t+cH);ctx.closePath();const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);grad.addColorStop(0,'rgba(232,200,64,0.25)');grad.addColorStop(1,'rgba(232,200,64,0)');ctx.fillStyle=grad;ctx.fill();ctx.beginPath();ctx.moveTo(x(0),y(data[0].v));data.forEach((d,i)=>ctx.lineTo(x(i),y(d.v)));ctx.strokeStyle='#e8c840';ctx.lineWidth=2.5;ctx.stroke();data.forEach((d,i)=>{ctx.fillStyle='#e8c840';ctx.beginPath();ctx.arc(x(i),y(d.v),3.5,0,Math.PI*2);ctx.fill();if(i%2===0||i===data.length-1){ctx.fillStyle='#7a7890';ctx.font='10px DM Sans';ctx.textAlign='center';ctx.fillText(d.l,x(i),H-10)}});ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(232,64,87,0.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y(100));ctx.lineTo(W-pad.r,y(100));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#e84057';ctx.font='11px DM Sans';ctx.textAlign='left';ctx.fillText('$100/barrel',W-pad.r-80,y(100)-6)}setTimeout(drawOilChart,500);window.addEventListener('resize',drawOilChart);
+</script>
+</body>
+</html>
